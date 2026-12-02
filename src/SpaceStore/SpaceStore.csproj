@@ -5,7 +5,7 @@
     <AssemblyName>SpaceStoreRebuilt</AssemblyName>
     <RootNamespace>SpaceStore</RootNamespace>
     <LangVersion>9.0</LangVersion>
-    <Version>2.2.0</Version>
+    <Version>2.3.0</Version>
     <AssemblyTitle>Space Store Rebuilt</AssemblyTitle>
     <Description>Space Store 太空商店 重构版（商店 + 回收 + 地质种子）</Description>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>

@@ -17,7 +17,7 @@ namespace SpaceStore.Store {
       Unresolved.Clear();
 
       foreach (var def in Config.ConfigLoader.StoreItems) {
-        var entry = StoreEntry.TryCreate(def.id, def.price, def.quantity, out var error);
+        var entry = StoreEntry.TryCreate(def, out var error);
         if (entry == null) {
           Unresolved.Add($"{def.id} ({error})");
           continue;

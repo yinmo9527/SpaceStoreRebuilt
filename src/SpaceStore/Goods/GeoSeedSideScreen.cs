@@ -60,21 +60,45 @@ namespace SpaceStore.Goods {
       return targetObject.GetComponent<GeoSeed>() != null;
     }
 
+    /// <summary>
+    /// 不在 <see cref="Geyser"/> 组件扫描范围内、但同样应该能被种子生成的 prefab。
+    ///
+    /// 名单本身放在 <see cref="SpecialGeysers"/>，和出售注入共用一份，
+    /// 免得“能生成但卖不掉”这种半残状态。
+    /// </summary>
+    private static readonly string[] ExtraPrefabs = SpecialGeysers.PrefabIds;
+
     private void GenerateStateButtons() {
       if (buttons.Count > 0 || buttonContainer == null) return;
 
       var index = 0;
+      var seen = new HashSet<Tag>();
+
       var geyserPrefabs = Assets.GetPrefabsWithComponent<Geyser>();
       if (geyserPrefabs != null) {
         foreach (var go in geyserPrefabs) {
           var prefabId = go.GetComponent<KPrefabID>();
           if (prefabId != null && prefabId.HasTag(GameTags.DeprecatedContent)) continue;
+          if (!seen.Add(go.PrefabID())) continue;
           AddOneButton(go, index++);
         }
       }
 
       var oilWell = Assets.GetPrefab(OilWellConfig.ID);
-      if (oilWell != null) AddOneButton(oilWell, index);
+      if (oilWell != null && seen.Add(oilWell.PrefabID())) AddOneButton(oilWell, index++);
+
+      // 组件扫描覆盖不到的特殊水泉，按标签逐个补上。
+      // 找不到就静默跳过——目标 DLC 没装时这些 prefab 本来就不存在。
+      foreach (var id in ExtraPrefabs) {
+        var tag = new Tag(id);
+        var prefab = Assets.GetPrefab(tag);
+        if (prefab == null) {
+          PUtil.LogDebug($"Space Store: 未找到 prefab {id}（可能未安装对应 DLC），地质种子跳过该选项");
+          continue;
+        }
+        if (!seen.Add(tag)) continue;
+        AddOneButton(prefab, index++);
+      }
     }
 
     private void AddOneButton(GameObject go, int index) {

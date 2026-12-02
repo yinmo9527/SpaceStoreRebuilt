@@ -49,6 +49,23 @@ namespace SpaceStore {
         PUtil.LogExcWarn(e);
       }
 
+      // 不带 Geyser 组件的特殊泉（潮汐泉等）上面那段扫描不到，按标签逐个补。
+      // 找不到就静默跳过——目标 DLC 没装时这些 prefab 本来就不存在。
+      try {
+        foreach (var id in Goods.SpecialGeysers.PrefabIds) {
+          var prefab = Assets.GetPrefab(new Tag(id));
+          if (prefab == null) {
+            PUtil.LogDebug($"Space Store: 未找到 prefab {id}（可能未安装对应 DLC），跳过出售注入");
+            continue;
+          }
+          if (prefab.GetComponent<GeyserSellable>() != null) continue;
+          prefab.AddOrGet<GeyserSellable>();
+          Geysers++;
+        }
+      } catch (System.Exception e) {
+        PUtil.LogExcWarn(e);
+      }
+
       PUtil.LogDebug($"Space Store: 已注入 {Installed} 个可回收 prefab、{Geysers} 个间歇泉");
     }
   }

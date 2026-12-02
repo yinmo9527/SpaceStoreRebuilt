@@ -119,6 +119,8 @@ namespace SpaceStore.Config {
           var id = obj.Value<string>("id");
           var price = obj.Value<int?>("price") ?? 0;
           var quantity = obj.Value<int?>("quantity") ?? 0;
+          // cat 是可选的分类提示，旧配置没有这个字段也照常工作
+          var cat = obj.Value<string>("cat");
           if (string.IsNullOrWhiteSpace(id)) {
             Errors.Add($"{source}#{index}: 缺少 id");
             continue;
@@ -127,7 +129,7 @@ namespace SpaceStore.Config {
             Errors.Add($"{source}#{index} ({id}): price/quantity 必须大于 0");
             continue;
           }
-          sink[id] = new StoreItemDef(id, price, quantity);
+          sink[id] = new StoreItemDef(id, price, quantity, cat);
         } catch (Exception e) {
           Errors.Add($"{source}#{index}: {e.Message}");
         }

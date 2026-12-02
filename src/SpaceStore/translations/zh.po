@@ -135,9 +135,17 @@ msgctxt "SpaceStore.MyString.UI.STORE.FILTER.ALL"
 msgid "All"
 msgstr "全部"
 
-msgctxt "SpaceStore.MyString.UI.STORE.FILTER.MATERIAL"
-msgid "Materials"
-msgstr "材料"
+msgctxt "SpaceStore.MyString.UI.STORE.FILTER.MATERIAL_SOLID"
+msgid "Solids"
+msgstr "固体材料"
+
+msgctxt "SpaceStore.MyString.UI.STORE.FILTER.MATERIAL_LIQUID"
+msgid "Liquids"
+msgstr "液体材料"
+
+msgctxt "SpaceStore.MyString.UI.STORE.FILTER.MATERIAL_GAS"
+msgid "Gases"
+msgstr "气体材料"
 
 msgctxt "SpaceStore.MyString.UI.STORE.FILTER.FOOD"
 msgid "Food"
@@ -154,6 +162,22 @@ msgstr "蛋"
 msgctxt "SpaceStore.MyString.UI.STORE.FILTER.CRITTER"
 msgid "Critters"
 msgstr "生物"
+
+msgctxt "SpaceStore.MyString.UI.STORE.FILTER.INDUSTRIAL"
+msgid "Industrial"
+msgstr "工业制品"
+
+msgctxt "SpaceStore.MyString.UI.STORE.FILTER.MEDICINE"
+msgid "Medicine"
+msgstr "药品"
+
+msgctxt "SpaceStore.MyString.UI.STORE.FILTER.BOOSTER"
+msgid "Boosters"
+msgstr "仿生助推器"
+
+msgctxt "SpaceStore.MyString.UI.STORE.FILTER.SPICE"
+msgid "Spices"
+msgstr "香料"
 
 msgctxt "SpaceStore.MyString.UI.STORE.FILTER.OTHER"
 msgid "Other"
@@ -174,6 +198,10 @@ msgstr "激活"
 msgctxt "SpaceStore.MyString.UI.GOODS.GEOSEED.TOOLTIP"
 msgid "A geyser of the selected type will be created at this seed's position."
 msgstr "激活后会在种子当前位置生成所选类型的间歇泉。"
+
+msgctxt "SpaceStore.MyString.UI.GOODS.GEOSEED.TIDAL_SPRING"
+msgid "Tidal Spring"
+msgstr "潮汐泉"
 
 msgctxt "SpaceStore.MyString.UI.GOODS.GEOSEED.DESC"
 msgid "\"Explosions bring the Geo-Seed, and meteors make them germinate.\"\nPlace it, pick a geyser type in the details panel, then activate it."

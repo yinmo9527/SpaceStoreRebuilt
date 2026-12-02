@@ -129,7 +129,7 @@ def main():
         raw_sell = (unit * SELL_MULTIPLIER) if cat == "material" else (unit * SELL_MULTIPLIER)
         if sell_price < round(raw_sell, 6):
             report.setdefault("clamped", []).append((mid, round(raw_sell, 4), sell_price))
-        store.append({"id": mid, "price": price, "quantity": qty})
+        store.append({"id": mid, "price": price, "quantity": qty, "cat": cat})
         sell.append({"id": mid, "price": sell_price})
         report["by_cat"].setdefault(cat, 0)
         report["by_cat"][cat] += 1

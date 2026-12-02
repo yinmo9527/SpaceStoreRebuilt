@@ -1,4 +1,4 @@
-# Space Store 太空商店 · 重构版 v2.2
+# Space Store 太空商店 · 重构版 v2.3
 
 把《缺氧》创意工坊的 **Space Store 太空商店**（ID `3215097987`）和 **Space Store Expansion Pack**
 （ID `3231852237`）合并成一个 mod，重写内部结构，并内置一份覆盖本体 + 全 DLC 内容、
@@ -20,13 +20,36 @@
 - **不炸存档**：单一金币账本，旧版 `StoreData` 余额自动迁移；旧 `store_*.json` / `sell_*.json` 原样可用。
 - **少踩坑**：只保留 4 个稳定的 Harmony 补丁，可回收组件改成 prefab 扫描注入，游戏更新不容易整个 mod 挂掉。
 
+## v2.3 更新
+
+- **回车直接搜索**：搜索框按回车即生效，不用再点「搜索」按钮。PLib 的输入框没有回车回调，
+  改为在控件实体化时挂 `TMP_InputField.onSubmit`，并把窗口重建推迟一帧，
+  避免在输入事件派发途中销毁对话框。
+- **分类细化**：6 类 → 12 类。材料按元素物态拆成**固体 / 液体 / 气体**，
+  另把原先混在「其他」里的**工业制品、药品、仿生助推器、香料**单独列出。
+  页签分两行摆放，避免半屏宽窗口横向溢出。
+  配置新增可选 `cat` 字段，**旧配置不带它照样能用**（缺省时按游戏数据运行时推断）。
+- **潮汐泉**：地质种子可以生成潮汐泉，也能正常出售。
+  注意 prefab 标签是 PascalCase 的 `SmallReefGeyser`；本地化里的 `SMALLREEFGEYSER`
+  是 `<link>` 用的字符串键，拿它当 Tag 查不到 prefab。
+- **修复：潮汐泉卖不掉**。它不挂 `Geyser` 组件，`GetPrefabsWithComponent<Geyser>()` 扫不到，
+  因而从未被注入可回收组件。新增 `SpecialGeysers` 名单显式补挂，地质种子选择列表共用同一份。
+- **修复：卖泉后中子物质底座残留**。底座是**世界格子**而非 prefab 的一部分，
+  删实体不会带走它。现在出售时会把泉脚下（`dy=-1..-2`、`dx=-3..+3`）的中子物质变成**真空**——
+  旧版转成沙子等于白送资源，这里改为真的消失。
+  地图边界围墙也是中子物质，用「是否连通到地图边缘」判定并跳过，不会在地图上挖出洞。
+- **修复：刷子会卖掉容器内和复制人携带的物品**。原先只按世界坐标匹配，
+  而容器内物品的格子会被缓存成容器所在格（`Pickupable.UpdateCachedCellFromStoragePosition`），
+  坐标上分不开。改用 `Pickupable.storage != null` 判定「被容纳」，刷子、右键按钮、`Sell()`
+  三处都拦。注意 `Storage.Store` **不做 `SetParent`**，所以靠父对象判断是无效的。
+
 ## 安装（给使用者）
 
 **前置**：游戏本体；任意一个自带 `PLib.dll` 的 mod（PLib 是界面依赖，没有它本 mod 不会加载）。
 
 ### 方式 A：下载现成包（推荐，不用装开发工具）
 
-1. 到 [Releases](../../releases) 下载 `SpaceStoreRebuilt-v2.2.0.zip`。
+1. 到 [Releases](../../releases) 下载 `SpaceStoreRebuilt-v2.3.0.zip`。
 2. 解压，把里面的 `SpaceStoreRebuilt` 整个文件夹放到
    `文档\Klei\OxygenNotIncluded\mods\local\`。
 3. 确认 PLib 处于启用状态。

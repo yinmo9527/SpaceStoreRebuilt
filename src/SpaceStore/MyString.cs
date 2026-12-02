@@ -65,11 +65,17 @@ namespace SpaceStore {
 
         public static class FILTER {
           public static LocString ALL = "All";
-          public static LocString MATERIAL = "Materials";
+          public static LocString MATERIAL_SOLID = "Solids";
+          public static LocString MATERIAL_LIQUID = "Liquids";
+          public static LocString MATERIAL_GAS = "Gases";
           public static LocString FOOD = "Food";
           public static LocString SEED = "Seeds";
           public static LocString EGG = "Eggs";
           public static LocString CRITTER = "Critters";
+          public static LocString INDUSTRIAL = "Industrial";
+          public static LocString MEDICINE = "Medicine";
+          public static LocString BOOSTER = "Boosters";
+          public static LocString SPICE = "Spices";
           public static LocString OTHER = "Other";
         }
       }
@@ -84,6 +90,8 @@ namespace SpaceStore {
           public static LocString ACTIVATE = "ACTIVATE";
           public static LocString TOOLTIP =
             "A geyser of the selected type will be created at this seed's position.";
+          /// <summary>潮汐泉是水生动植物 DLC 的内容，单独标注一下来源。</summary>
+          public static LocString TIDAL_SPRING = "Tidal Spring";
         }
       }
     }

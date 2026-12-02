@@ -35,6 +35,7 @@ namespace SpaceStore.UI {
     private static int page;
     private static string query = string.Empty;
     private static string pendingQuery = string.Empty;
+    private static bool pendingTouched;
 
     /// <summary>每件商品当前输入的数量（字符串原样保存，切页/搜索后不丢）。</summary>
     private static readonly Dictionary<string, string> Amounts = new Dictionary<string, string>();
@@ -142,17 +143,16 @@ namespace SpaceStore.UI {
         MinWidth = 220,
         MaxLength = 40,
         TextStyle = PUITuning.Fonts.TextDarkStyle,
-        OnTextChanged = (source, text) => pendingQuery = text
-      });
+        OnTextChanged = (source, text) => {
+          pendingQuery = text;
+          pendingTouched = true;
+        }
+      }.WithSubmit(SubmitSearch));
 
       header.AddChild(new PButton("doSearch") {
         Text = MyString.UI.STORE.SEARCH,
         Color = PUITuning.Colors.ButtonBlueStyle,
-        OnClick = _ => {
-          query = pendingQuery ?? string.Empty;
-          page = 0;
-          Rebuild();
-        }
+        OnClick = _ => SubmitSearch(pendingQuery)
       });
 
       header.AddChild(new PButton("clearSearch") {
@@ -161,6 +161,7 @@ namespace SpaceStore.UI {
         OnClick = _ => {
           query = string.Empty;
           pendingQuery = string.Empty;
+          pendingTouched = false;
           page = 0;
           Rebuild();
         }
@@ -169,21 +170,82 @@ namespace SpaceStore.UI {
       return header;
     }
 
+    /// <summary>
+    /// 回车 / 点“搜索”走的同一条路：把关键字落到查询条件上再重建窗口。
+    ///
+    /// 必须推迟一帧。这个回调可能是从输入控件自己的事件派发里进来的，
+    /// 直接在那里面 Close() 掉整个对话框会把派发者一起销毁。
+    /// </summary>
+    private static void SubmitSearch(string text) {
+      DeferredAction.Run(() => {
+        query = text ?? string.Empty;
+        pendingQuery = query;
+        pendingTouched = false;
+        page = 0;
+        Show();
+      });
+    }
+
+    /// <summary>
+    /// 分类页签分两行摆。v2.3 把分类从 7 个细化到 13 个，塞成一行会横向溢出
+    /// 窗口（对话框只占半个屏幕宽），所以按“材料/食种蛋”和“生物/工业/其它”各占一行。
+    /// </summary>
     private PPanel BuildFilterRow() {
-      var row = new PPanel("Filters") {
+      var container = new PPanel("Filters") {
+        Direction = PanelDirection.Vertical,
+        Spacing = 2,
+        FlexSize = Vector2.right
+      };
+
+      container.AddChild(FilterRow("FiltersA", new[] {
+        (StoreCategory?) null,
+        StoreCategory.MaterialSolid,
+        StoreCategory.MaterialLiquid,
+        StoreCategory.MaterialGas,
+        StoreCategory.Food,
+        StoreCategory.Seed,
+        StoreCategory.Egg
+      }));
+
+      container.AddChild(FilterRow("FiltersB", new StoreCategory?[] {
+        StoreCategory.Critter,
+        StoreCategory.Industrial,
+        StoreCategory.Medicine,
+        StoreCategory.Booster,
+        StoreCategory.Spice,
+        StoreCategory.Other
+      }));
+
+      return container;
+    }
+
+    private PPanel FilterRow(string name, StoreCategory?[] categories) {
+      var row = new PPanel(name) {
         Direction = PanelDirection.Horizontal,
         Spacing = SPACE,
         FlexSize = Vector2.right
       };
-
-      row.AddChild(FilterButton(null, MyString.UI.STORE.FILTER.ALL));
-      row.AddChild(FilterButton(StoreCategory.Material, MyString.UI.STORE.FILTER.MATERIAL));
-      row.AddChild(FilterButton(StoreCategory.Food, MyString.UI.STORE.FILTER.FOOD));
-      row.AddChild(FilterButton(StoreCategory.Seed, MyString.UI.STORE.FILTER.SEED));
-      row.AddChild(FilterButton(StoreCategory.Egg, MyString.UI.STORE.FILTER.EGG));
-      row.AddChild(FilterButton(StoreCategory.Critter, MyString.UI.STORE.FILTER.CRITTER));
-      row.AddChild(FilterButton(StoreCategory.Other, MyString.UI.STORE.FILTER.OTHER));
+      foreach (var category in categories)
+        row.AddChild(FilterButton(category, FilterLabel(category)));
       return row;
+    }
+
+    private static LocString FilterLabel(StoreCategory? category) {
+      switch (category) {
+        case null: return MyString.UI.STORE.FILTER.ALL;
+        case StoreCategory.MaterialSolid: return MyString.UI.STORE.FILTER.MATERIAL_SOLID;
+        case StoreCategory.MaterialLiquid: return MyString.UI.STORE.FILTER.MATERIAL_LIQUID;
+        case StoreCategory.MaterialGas: return MyString.UI.STORE.FILTER.MATERIAL_GAS;
+        case StoreCategory.Food: return MyString.UI.STORE.FILTER.FOOD;
+        case StoreCategory.Seed: return MyString.UI.STORE.FILTER.SEED;
+        case StoreCategory.Egg: return MyString.UI.STORE.FILTER.EGG;
+        case StoreCategory.Critter: return MyString.UI.STORE.FILTER.CRITTER;
+        case StoreCategory.Industrial: return MyString.UI.STORE.FILTER.INDUSTRIAL;
+        case StoreCategory.Medicine: return MyString.UI.STORE.FILTER.MEDICINE;
+        case StoreCategory.Booster: return MyString.UI.STORE.FILTER.BOOSTER;
+        case StoreCategory.Spice: return MyString.UI.STORE.FILTER.SPICE;
+        default: return MyString.UI.STORE.FILTER.OTHER;
+      }
     }
 
     private PButton FilterButton(StoreCategory? category, LocString label) {
@@ -361,9 +423,14 @@ namespace SpaceStore.UI {
       return footer;
     }
 
-    /// <summary>把输入框里的关键字落到查询条件上，翻页/切页签时也不会丢。</summary>
+    /// <summary>
+    /// 把输入框里还没提交的关键字落到查询条件上。
+    /// 翻页 / 切页签时调用，这样就算没按回车，打了字也不会丢。
+    /// </summary>
     private static void ApplyPending() {
-      if (!string.IsNullOrEmpty(pendingQuery)) query = pendingQuery;
+      if (!pendingTouched) return;
+      query = pendingQuery ?? string.Empty;
+      pendingTouched = false;
     }
 
     private static IEnumerable<StoreEntry> Matches() {
